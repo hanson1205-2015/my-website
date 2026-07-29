@@ -1,0 +1,405 @@
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    body {
+        background-color: #0f172a;
+        text-align: center;
+        font-family: sans-serif;
+        overflow-y: auto;
+        min-height: 100vh;
+    }
+    /* 黑客帝国字母雨 Canvas */
+    #matrixCanvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+        opacity: 0.6;
+        pointer-events: none;
+    }
+    /* 内容层 - 放在字母雨上方 */
+    .content {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 30px 20px;
+        min-height: 100vh;
+    }
+    h1{
+        color:#38bdf8;
+        text-shadow: 0 0 20px #38bdf8;
+    }
+    h2{
+        color:#ff007c;
+        text-shadow: 0 0 10px #ff007c;
+        margin-top: 15px;
+        margin-bottom: 15px;
+    }
+    img{
+        border-radius: 50%;
+        border:4px solid white;
+        width: 300px;
+        height: 300px;
+        object-fit: cover;
+        box-shadow: 0 0 30px #38bdf8;
+        cursor: pointer;
+        transition: transform 0.3s;
+        margin-top: 10px;
+    }
+    img:hover {
+        transform: scale(1.05);
+    }
+    a{
+        text-decoration: none;
+    }
+    @keyframes leftRightMove{
+        0% {transform: translateX(20px);}
+        100%{transform: translateX(-20px);}
+    }
+    a h1{
+        animation: leftRightMove 1.5s ease-in-out infinite alternate;
+        color: #00ff00;
+        text-shadow: 0 0 20px #00ff00, 0 0 40px #00ff00;
+        margin-top: 10px;
+    }
+    /* 打字机效果 */
+    #typewriter {
+        font-size: 24px;
+        color: #fbbf24;
+        text-shadow: 0 0 10px #fbbf24, 0 0 20px #fbbf2480;
+        min-height: 36px;
+        margin: 10px 0;
+        font-weight: bold;
+    }
+    #typewriter .cursor {
+        display: inline-block;
+        width: 3px;
+        height: 28px;
+        background-color: #fbbf24;
+        margin-left: 2px;
+        animation: blink 0.8s step-end infinite;
+        vertical-align: text-bottom;
+    }
+    @keyframes blink {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0; }
+    }
+    .fake-alert{
+        background-color: rgb(22,21,21);
+        color: red;
+        position: fixed;
+        left: 50%;
+        top: 50%;
+        border: 2px solid red;
+        box-shadow: 0 0 25px #ff3333;
+        padding: 10px 20px;
+        font-weight: bold;
+        border-radius: 5px;
+        transform: scale(0.1);
+        opacity: 0;
+        transition: all 0.5s;
+        z-index: 999;
+    }
+
+    /* ===== 赛博朋克留言区 ===== */
+    .cyber-board {
+        width: 100%;
+        max-width: 520px;
+        margin-top: 25px;
+    }
+
+    .cyber-board h3 {
+        color: #38bdf8;
+        text-shadow: 0 0 15px #38bdf8, 0 0 30px #38bdf8;
+        font-size: 22px;
+        margin-bottom: 15px;
+        letter-spacing: 2px;
+    }
+
+    /* 留言框 - 半透明深色背景 + 青色发光边框 */
+    .msg-form {
+        background: rgba(15, 23, 42, 0.7);
+        backdrop-filter: blur(10px);
+        border: 2px solid #38bdf8;
+        box-shadow: 0 0 20px #38bdf8, inset 0 0 20px rgba(56, 189, 248, 0.05);
+        border-radius: 12px;
+        padding: 25px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    /* 输入框 - 暗色调 */
+    .msg-form input {
+        background: rgba(0, 0, 0, 0.5);
+        border: 1px solid #1e3a5f;
+        border-radius: 8px;
+        padding: 12px 15px;
+        font-size: 15px;
+        color: #e0f2fe;
+        outline: none;
+        transition: all 0.3s;
+        font-family: sans-serif;
+    }
+    .msg-form input::placeholder {
+        color: #64748b;
+    }
+    .msg-form input:focus {
+        border-color: #38bdf8;
+        box-shadow: 0 0 15px rgba(56, 189, 248, 0.3);
+        background: rgba(0, 0, 0, 0.7);
+    }
+
+    /* 提交按钮 - 霓虹悬停效果 */
+    .msg-form button {
+        background: transparent;
+        border: 2px solid #38bdf8;
+        color: #38bdf8;
+        padding: 12px;
+        font-size: 16px;
+        font-weight: bold;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s;
+        letter-spacing: 2px;
+        text-shadow: 0 0 10px #38bdf8;
+    }
+    .msg-form button:hover {
+        background: #38bdf8;
+        color: #0f172a;
+        box-shadow: 0 0 30px #38bdf8, 0 0 60px #38bdf8;
+        transform: scale(1.02);
+    }
+    .msg-form button:active {
+        transform: scale(0.98);
+    }
+
+    /* 留言列表 - 淡入动画 */
+    .msg-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        max-height: 300px;
+        overflow-y: auto;
+        padding-right: 5px;
+    }
+    .msg-list::-webkit-scrollbar {
+        width: 4px;
+    }
+    .msg-list::-webkit-scrollbar-track {
+        background: transparent;
+    }
+    .msg-list::-webkit-scrollbar-thumb {
+        background: #38bdf8;
+        border-radius: 2px;
+        box-shadow: 0 0 10px #38bdf8;
+    }
+
+    .msg-item {
+        background: rgba(15, 23, 42, 0.6);
+        backdrop-filter: blur(5px);
+        border: 1px solid #1e3a5f;
+        border-left: 3px solid #38bdf8;
+        border-radius: 8px;
+        padding: 12px 15px;
+        text-align: left;
+        animation: fadeInUp 0.5s ease forwards;
+        transition: all 0.3s;
+    }
+    .msg-item:hover {
+        border-color: #38bdf8;
+        box-shadow: 0 0 15px rgba(56, 189, 248, 0.2);
+        transform: translateX(3px);
+    }
+
+    @keyframes fadeInUp {
+        0% {
+            opacity: 0;
+            transform: translateY(15px);
+        }
+        100% {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .msg-item .msg-name {
+        color: #38bdf8;
+        font-weight: bold;
+        font-size: 14px;
+        text-shadow: 0 0 10px #38bdf8;
+    }
+    .msg-item .msg-text {
+        color: #cbd5e1;
+        font-size: 14px;
+        margin-top: 4px;
+        word-break: break-word;
+    }
+    .msg-empty {
+        color: #64748b;
+        font-size: 14px;
+        padding: 20px;
+        border: 1px dashed #1e3a5f;
+        border-radius: 8px;
+    }
+</style>
+
+<canvas id="matrixCanvas"></canvas>
+
+<div class="content">
+    <h1>康康的个人主页</h1>
+    <h2>我是一个喜欢python的人😊</h2>
+    <div id="typewriter"><span class="cursor"></span></div>
+    <img src="https://codinghou-public.oss-cn-hangzhou.aliyuncs.com/head.png" onclick="hackerAttack()">
+
+    <a href="http://codinghou.cn">
+        <h1>
+            🔥点击传送：进入侯网🔥
+        </h1>
+    </a>
+
+    <!-- 赛博朋克留言区 -->
+    <div class="cyber-board">
+        <h3>✦ 留 言 区 ✦</h3>
+        <form class="msg-form" action="/post" method="POST">
+            <input name="name" placeholder="你的名字" required>
+            <input name="message" placeholder="说点什么..." required>
+            <button type="submit">发 送</button>
+        </form>
+
+        <div class="msg-list">
+            {% for m in messages %}
+            <div class="msg-item" style="animation-delay: {{ loop.index * 0.1 }}s">
+                <div class="msg-name">◈ {{ m.name }}</div>
+                <div class="msg-text">{{ m.msg }}</div>
+            </div>
+            {% else %}
+            <div class="msg-empty">暂无留言，快来写第一条吧！</div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<script>
+// ===== 打字机效果 =====
+const sentences = [
+    "大家好，我是康康",
+    "欢迎来到我的个人网站",
+    "跟我一起学习编程吧！"
+];
+let sentenceIndex = 0;
+let charIndex = 0;
+let isTyping = false;
+let isDeleting = false;
+
+const typewriterEl = document.getElementById('typewriter');
+
+function typeEffect() {
+    const currentSentence = sentences[sentenceIndex];
+    
+    if (!isDeleting) {
+        // 打字阶段
+        if (charIndex < currentSentence.length) {
+            charIndex++;
+            typewriterEl.innerHTML = currentSentence.substring(0, charIndex) + '<span class="cursor"></span>';
+            setTimeout(typeEffect, 80); // 每个字80ms
+        } else {
+            // 打完了，停顿1秒后开始删除
+            isDeleting = true;
+            setTimeout(typeEffect, 1000);
+        }
+    } else {
+        // 删除阶段
+        if (charIndex > 0) {
+            charIndex--;
+            typewriterEl.innerHTML = currentSentence.substring(0, charIndex) + '<span class="cursor"></span>';
+            setTimeout(typeEffect, 40); // 删除快一点
+        } else {
+            // 删完了，切换到下一句
+            isDeleting = false;
+            sentenceIndex = (sentenceIndex + 1) % sentences.length;
+            setTimeout(typeEffect, 300);
+        }
+    }
+}
+
+// 页面加载后延迟1秒开始打字
+setTimeout(typeEffect, 1000);
+
+// ===== 黑客帝国字母雨 =====
+const canvas = document.getElementById('matrixCanvas');
+const ctx = canvas.getContext('2d');
+
+let columns, drops;
+
+function initMatrix() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    
+    columns = Math.floor(canvas.width / 20);
+    drops = [];
+    for (let i = 0; i < columns; i++) {
+        drops[i] = Math.floor(Math.random() * -canvas.height / 20);
+    }
+}
+
+// 字母 + 数字
+const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+
+function drawMatrix() {
+    // 半透明黑色覆盖，产生渐隐效果
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.05)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    ctx.fillStyle = '#00ff41';
+    ctx.font = '20px monospace';
+    
+    for (let i = 0; i < drops.length; i++) {
+        // 随机选一个字符
+        const char = chars[Math.floor(Math.random() * chars.length)];
+        
+        // 绘制字符
+        ctx.fillText(char, i * 20, drops[i] * 20);
+        
+        // 随机重置到顶部
+        if (drops[i] * 20 > canvas.height && Math.random() > 0.975) {
+            drops[i] = 0;
+        }
+        
+        drops[i]++;
+    }
+}
+
+initMatrix();
+setInterval(drawMatrix, 50);
+
+window.addEventListener('resize', initMatrix);
+
+// ===== 原有的黑客攻击特效 =====
+function hackerAttack(){
+    var n = 100;
+    for(var i=1;i<=n;i++){
+        setTimeout(() => {
+            let box = document.createElement("div");
+            box.innerText = "⚠️ 系统错误！⚠️"
+            document.body.appendChild(box);
+            box.className="fake-alert";
+
+            box.offsetHeight;
+
+            box.style.left = (Math.random() * 100) + "%";
+            box.style.top = (Math.random() * 100) + "%";
+            box.style.opacity = "1";
+            box.style.transform = `scale(${Math.random() + 0.5}) rotate(${Math.random() * 60 - 30}deg)`;
+        } , i*20);            
+    }    
+}
+</script>

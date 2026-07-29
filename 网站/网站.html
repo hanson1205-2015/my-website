@@ -1,0 +1,242 @@
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    body {
+        background-color: #0f172a;
+        text-align: center;
+        font-family: sans-serif;
+        overflow: hidden;
+        height: 100vh;
+    }
+    /* 黑客帝国字母雨 Canvas */
+    #matrixCanvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+        opacity: 0.6;
+        pointer-events: none;
+    }
+    /* 内容层 - 放在字母雨上方 */
+    .content {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        padding: 20px;
+    }
+    h1{
+        color:#38bdf8;
+        text-shadow: 0 0 20px #38bdf8;
+    }
+    h2{
+        color:#ff007c;
+        text-shadow: 0 0 10px #ff007c;
+        margin-top: 15px;
+        margin-bottom: 15px;
+    }
+    img{
+        border-radius: 50%;
+        border:4px solid white;
+        width: 300px;
+        height: 300px;
+        object-fit: cover;
+        box-shadow: 0 0 30px #38bdf8;
+        cursor: pointer;
+        transition: transform 0.3s;
+        margin-top: 10px;
+    }
+    img:hover {
+        transform: scale(1.05);
+    }
+    a{
+        text-decoration: none;
+    }
+    @keyframes leftRightMove{
+        0% {transform: translateX(20px);}
+        100%{transform: translateX(-20px);}
+    }
+    a h1{
+        animation: leftRightMove 1.5s ease-in-out infinite alternate;
+        color: #00ff00;
+        text-shadow: 0 0 20px #00ff00, 0 0 40px #00ff00;
+        margin-top: 10px;
+    }
+    /* 打字机效果 */
+    #typewriter {
+        font-size: 24px;
+        color: #fbbf24;
+        text-shadow: 0 0 10px #fbbf24, 0 0 20px #fbbf2480;
+        min-height: 36px;
+        margin: 10px 0;
+        font-weight: bold;
+    }
+    #typewriter .cursor {
+        display: inline-block;
+        width: 3px;
+        height: 28px;
+        background-color: #fbbf24;
+        margin-left: 2px;
+        animation: blink 0.8s step-end infinite;
+        vertical-align: text-bottom;
+    }
+    @keyframes blink {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0; }
+    }
+    .fake-alert{
+        background-color: rgb(22,21,21);
+        color: red;
+        position: fixed;
+        left: 50%;
+        top: 50%;
+        border: 2px solid red;
+        box-shadow: 0 0 25px #ff3333;
+        padding: 10px 20px;
+        font-weight: bold;
+        border-radius: 5px;
+        transform: scale(0.1);
+        opacity: 0;
+        transition: all 0.5s;
+        z-index: 999;
+    }
+</style>
+
+<canvas id="matrixCanvas"></canvas>
+
+<div class="content">
+    <h1>康康的个人主页</h1>
+    <h2>我是一个喜欢python的人😊</h2>
+    <div id="typewriter"><span class="cursor"></span></div>
+    <img src="头像3.png" onclick="hackerAttack()">
+
+    <a href="http://codinghou.cn">
+            <h1>
+                🔥点击传送：进入侯网🔥
+            </h1>
+    </a>
+</div>
+
+<script>
+// ===== 打字机效果 =====
+const sentences = [
+    "大家好，我是康康",
+    "欢迎来到我的个人网站",
+    "跟我一起学习编程吧！"
+];
+let sentenceIndex = 0;
+let charIndex = 0;
+let isTyping = false;
+let isDeleting = false;
+
+const typewriterEl = document.getElementById('typewriter');
+
+function typeEffect() {
+    const currentSentence = sentences[sentenceIndex];
+    
+    if (!isDeleting) {
+        // 打字阶段
+        if (charIndex < currentSentence.length) {
+            charIndex++;
+            typewriterEl.innerHTML = currentSentence.substring(0, charIndex) + '<span class="cursor"></span>';
+            setTimeout(typeEffect, 80); // 每个字80ms
+        } else {
+            // 打完了，停顿1秒后开始删除
+            isDeleting = true;
+            setTimeout(typeEffect, 1000);
+        }
+    } else {
+        // 删除阶段
+        if (charIndex > 0) {
+            charIndex--;
+            typewriterEl.innerHTML = currentSentence.substring(0, charIndex) + '<span class="cursor"></span>';
+            setTimeout(typeEffect, 40); // 删除快一点
+        } else {
+            // 删完了，切换到下一句
+            isDeleting = false;
+            sentenceIndex = (sentenceIndex + 1) % sentences.length;
+            setTimeout(typeEffect, 300);
+        }
+    }
+}
+
+// 页面加载后延迟1秒开始打字
+setTimeout(typeEffect, 1000);
+
+// ===== 黑客帝国字母雨 =====
+const canvas = document.getElementById('matrixCanvas');
+const ctx = canvas.getContext('2d');
+
+let columns, drops;
+
+function initMatrix() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    
+    columns = Math.floor(canvas.width / 20);
+    drops = [];
+    for (let i = 0; i < columns; i++) {
+        drops[i] = Math.floor(Math.random() * -canvas.height / 20);
+    }
+}
+
+// 字母 + 数字
+const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+
+function drawMatrix() {
+    // 半透明黑色覆盖，产生渐隐效果
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.05)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    ctx.fillStyle = '#00ff41';
+    ctx.font = '20px monospace';
+    
+    for (let i = 0; i < drops.length; i++) {
+        // 随机选一个字符
+        const char = chars[Math.floor(Math.random() * chars.length)];
+        
+        // 绘制字符
+        ctx.fillText(char, i * 20, drops[i] * 20);
+        
+        // 随机重置到顶部
+        if (drops[i] * 20 > canvas.height && Math.random() > 0.975) {
+            drops[i] = 0;
+        }
+        
+        drops[i]++;
+    }
+}
+
+initMatrix();
+setInterval(drawMatrix, 50);
+
+window.addEventListener('resize', initMatrix);
+
+// ===== 原有的黑客攻击特效 =====
+function hackerAttack(){
+    var n = 100;
+    for(var i=1;i<=n;i++){
+        setTimeout(() => {
+            let box = document.createElement("div");
+            box.innerText = "⚠️ 系统错误！⚠️"
+            document.body.appendChild(box);
+            box.className="fake-alert";
+
+            box.offsetHeight;
+
+            box.style.left = (Math.random() * 100) + "%";
+            box.style.top = (Math.random() * 100) + "%";
+            box.style.opacity = "1";
+            box.style.transform = `scale(${Math.random() + 0.5}) rotate(${Math.random() * 60 - 30}deg)`;
+        } , i*20);            
+    }    
+}
+</script>
